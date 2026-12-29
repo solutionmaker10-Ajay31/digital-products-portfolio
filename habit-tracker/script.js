@@ -231,6 +231,140 @@ function renderMonthlyProgress() {
 // completed habit, counting back from today.
 
 function renderStreak() {
+
+  const currentElement =
+    document.getElementById("currentStreak");
+
+  const bestElement =
+    document.getElementById("bestStreak");
+
+  const monthlyElement =
+    document.getElementById("monthlySuccess");
+
+  // Collect all completed dates
+  const completedDates = [
+    ...new Set(
+      habits.flatMap(habit => habit.completedDates || [])
+    )
+  ]
+  .filter(date => date <= todayKey)
+  .sort();
+
+  const completedSet = new Set(completedDates);
+
+  // CURRENT STREAK
+  let currentStreak = 0;
+
+  let cursor = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate()
+  );
+
+  // If today is not completed, check yesterday
+  if (!completedSet.has(todayKey)) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  while (completedSet.has(dateKey(cursor))) {
+    currentStreak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  // BEST STREAK
+  let bestStreak = 0;
+  let runningStreak = 0;
+  let previousDate = null;
+
+  completedDates.forEach(key => {
+
+    const [year, month, day] = key.split("-").map(Number);
+
+    const currentDate = new Date(year, month - 1, day);
+
+    if (previousDate) {
+
+      const nextDate = new Date(
+        previousDate.getFullYear(),
+        previousDate.getMonth(),
+        previousDate.getDate() + 1
+      );
+
+      if (dateKey(nextDate) === key) {
+        runningStreak++;
+      } else {
+        runningStreak = 1;
+      }
+
+    } else {
+      runningStreak = 1;
+    }
+
+    bestStreak = Math.max(
+      bestStreak,
+      runningStreak
+    );
+
+    previousDate = currentDate;
+  });
+
+  // MONTHLY SUCCESS
+  const year = today.getFullYear();
+  const month = String(
+    today.getMonth() + 1
+  ).padStart(2, "0");
+
+  const monthPrefix = `${year}-${month}`;
+
+  let completedCount = 0;
+
+  habits.forEach(habit => {
+
+    completedCount += habit.completedDates.filter(
+      date => date.startsWith(monthPrefix) &&
+              date <= todayKey
+    ).length;
+
+  });
+
+  const possibleCount =
+    habits.length * today.getDate();
+
+  const monthlyPercentage = possibleCount
+    ? Math.round(
+        (completedCount / possibleCount) * 100
+      )
+    : 0;
+
+  // UPDATE HTML
+  if (currentElement) {
+    currentElement.textContent =
+      currentStreak + " Days";
+  }
+
+  if (bestElement) {
+    bestElement.textContent =
+      bestStreak + " Days";
+  }
+
+  if (monthlyElement) {
+    monthlyElement.textContent =
+      monthlyPercentage + "%";
+  }
+
+  // Update existing dashboard elements
+  if (streakElement) {
+    streakElement.textContent =
+      currentStreak + " Days";
+  }
+
+  if (monthlyProgress) {
+    monthlyProgress.textContent =
+      monthlyPercentage + "%";
+  }
+
+}
+
   let streak = 0;
 
   if (habits.length) {
@@ -407,10 +541,6 @@ document.getElementById("nextMonth")
 renderCalendar();
   saveHabits();
       renderDashboard();
-
-
-saveHabits();
-renderDashboard();
 
 /* =================================
    CSV EXPORT FUNCTIONALITY
