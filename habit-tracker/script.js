@@ -6,28 +6,74 @@ const habitList = document.getElementById("habitList");
 const totalHabits = document.getElementById("totalHabits");
 const completedHabits = document.getElementById("completedHabits");
 const progress = document.getElementById("progress");
+const streakElement = document.getElementById("streak");
+const weeklyChart = document.getElementById("weeklyChart");
+const monthlyProgress = document.getElementById("monthlyProgress");
+const themeToggle = document.getElementById("themeToggle");
+
+const today = new Date();
+
+function dateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+const todayKey = dateKey(today);
+
+document.getElementById("todayDate").textContent =
+  today.toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+
+// Load saved habits and preserve previous data
 
 let habits = JSON.parse(
-  localStorage.getItem("myHabits") || "[]"
+  localStorage.getItem("premiumHabits") ||
+  localStorage.getItem("myHabits") ||
+  "[]"
 );
 
+habits = habits.map(habit => {
+  if (habit.completedDates) return habit;
+
+  return {
+    name: habit.name,
+    completedDates: habit.done ? [todayKey] : []
+  };
+});
+
 function saveHabits() {
-  localStorage.setItem("myHabits", JSON.stringify(habits));
+  localStorage.setItem("premiumHabits", JSON.stringify(habits));
 }
+
+function isCompleted(habit, date) {
+  return habit.completedDates.includes(date);
+}
+
+// Update dashboard
 
 function updateStats() {
   const total = habits.length;
-  const completed = habits.filter(h => h.done).length;
 
-  totalHabits.textContent = total;
-  completedHabits.textContent = completed;
+  const completed = habits.filter(
+    habit => isCompleted(habit, todayKey)
+  ).length;
 
-  const percentage = total
+  const percent = total
     ? Math.round((completed / total) * 100)
     : 0;
 
-  progress.textContent = percentage + "%";
+  totalHabits.textContent = total;
+  completedHabits.textContent = completed;
+  progress.textContent = percent + "%";
 }
+
+// Render habit list
 
 function renderHabits() {
   habitList.innerHTML = "";
@@ -37,19 +83,28 @@ function renderHabits() {
 
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
-    checkbox.checked = habit.done;
+    checkbox.checked = isCompleted(habit, todayKey);
 
     checkbox.addEventListener("change", () => {
-      habits[index].done = checkbox.checked;
+      if (checkbox.checked) {
+        if (!isCompleted(habit, todayKey)) {
+          habit.completedDates.push(todayKey);
+        }
+      } else {
+        habit.completedDates =
+          habit.completedDates.filter(d => d !== todayKey);
+      }
+
       saveHabits();
-      renderHabits();
+      renderDashboard();
     });
 
     const span = document.createElement("span");
     span.textContent = habit.name;
 
-    if (habit.done) {
+    if (checkbox.checked) {
       span.style.textDecoration = "line-through";
+      span.style.opacity = "0.6";
     }
 
     const deleteButton = document.createElement("button");
@@ -58,7 +113,7 @@ function renderHabits() {
     deleteButton.addEventListener("click", () => {
       habits.splice(index, 1);
       saveHabits();
-      renderHabits();
+      renderDashboard();
     });
 
     li.append(checkbox, span, deleteButton);
@@ -68,7 +123,9 @@ function renderHabits() {
   updateStats();
 }
 
-habitForm.addEventListener("submit", (event) => {
+// Add new habit
+
+habitForm.addEventListener("submit", event => {
   event.preventDefault();
 
   const name = habitInput.value.trim();
@@ -76,14 +133,155 @@ habitForm.addEventListener("submit", (event) => {
   if (!name) return;
 
   habits.push({
-    name: name,
-    done: false
+    name,
+    completedDates: []
   });
 
   habitInput.value = "";
 
   saveHabits();
-  renderHabits();
+  renderDashboard();
 });
 
-renderHabits();
+// Weekly progress
+
+function renderWeeklyChart() {
+  weeklyChart.innerHTML = "";
+
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date();
+    date.setDate(date.getDate() - i);
+
+    const key = dateKey(date);
+
+    const completed = habits.filter(
+      habit => isCompleted(habit, key)
+    ).length;
+
+    const percentage = habits.length
+      ? Math.round((completed / habits.length) * 100)
+      : 0;
+
+    const day = document.createElement("div");
+    day.style.textAlign = "center";
+
+    const bar = document.createElement("div");
+    bar.style.height = "100px";
+    bar.style.background = "#e5eee9";
+    bar.style.borderRadius = "8px";
+    bar.style.display = "flex";
+    bar.style.alignItems = "flex-end";
+    bar.style.overflow = "hidden";
+    bar.style.marginBottom = "8px";
+
+    const fill = document.createElement("div");
+    fill.style.width = "100%";
+    fill.style.height = percentage + "%";
+    fill.style.background = "#42E6A4";
+    fill.style.transition = "0.3s";
+
+    bar.appendChild(fill);
+
+    const label = document.createElement("small");
+    label.textContent = date.toLocaleDateString("en-IN", {
+      weekday: "short"
+    });
+
+    const value = document.createElement("small");
+    value.textContent = percentage + "%";
+    value.style.display = "block";
+    value.style.marginTop = "5px";
+
+    day.append(bar, label, value);
+    weeklyChart.appendChild(day);
+  }
+}
+
+// Monthly progress
+
+function renderMonthlyProgress() {
+  const year = today.getFullYear();
+  const month = today.getMonth();
+
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  let completedCount = 0;
+  let possibleCount = 0;
+
+  habits.forEach(habit => {
+    for (let day = 1; day <= daysInMonth; day++) {
+      const date = new Date(year, month, day);
+
+      if (date > today) continue;
+
+      possibleCount++;
+
+      if (isCompleted(habit, dateKey(date))) {
+        completedCount++;
+      }
+    }
+  });
+
+  const percentage = possibleCount
+    ? Math.round((completedCount / possibleCount) * 100)
+    : 0;
+
+  monthlyProgress.textContent = percentage + "%";
+}
+
+// Current streak: consecutive days with at least one
+// completed habit, counting back from today.
+
+function renderStreak() {
+  let streak = 0;
+
+  if (habits.length) {
+    const date = new Date();
+
+    while (true) {
+      const key = dateKey(date);
+
+      const hasCompletion = habits.some(
+        habit => isCompleted(habit, key)
+      );
+
+      if (!hasCompletion) break;
+
+      streak++;
+      date.setDate(date.getDate() - 1);
+    }
+  }
+
+  streakElement.textContent = streak + " Days";
+}
+
+// Dark mode
+
+themeToggle.addEventListener("click", () => {
+  document.body.classList.toggle("dark-mode");
+
+  const isDark = document.body.classList.contains("dark-mode");
+
+  themeToggle.textContent = isDark
+    ? "☀️ Light Mode"
+    : "🌙 Dark Mode";
+
+  localStorage.setItem("habitTheme", isDark ? "dark" : "light");
+});
+
+if (localStorage.getItem("habitTheme") === "dark") {
+  document.body.classList.add("dark-mode");
+  themeToggle.textContent = "☀️ Light Mode";
+}
+
+// Refresh all dashboard sections
+
+function renderDashboard() {
+  renderHabits();
+  renderWeeklyChart();
+  renderMonthlyProgress();
+  renderStreak();
+}
+
+saveHabits();
+renderDashboard();
