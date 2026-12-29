@@ -411,3 +411,69 @@ renderCalendar();
 
 saveHabits();
 renderDashboard();
+
+/* =================================
+   CSV EXPORT FUNCTIONALITY
+================================= */
+
+const exportButton = document.getElementById("exportCSV");
+
+if (exportButton) {
+
+  exportButton.addEventListener("click", function () {
+
+    const rows = [
+      ["Habit Name", "Completion Date", "Status"]
+    ];
+
+    habits.forEach(habit => {
+
+      if (habit.completedDates.length === 0) {
+        rows.push([
+          habit.name,
+          "",
+          "Not Completed"
+        ]);
+      } else {
+
+        habit.completedDates.forEach(date => {
+
+          rows.push([
+            habit.name,
+            date,
+            "Completed"
+          ]);
+
+        });
+
+      }
+
+    });
+
+    const csvContent = rows.map(row =>
+      row.map(value =>
+        '"' + String(value).replace(/"/g, '""') + '"'
+      ).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob(
+      ["\uFEFF" + csvContent],
+      { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "Habit-Tracker-Report.csv";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  });
+
+}
