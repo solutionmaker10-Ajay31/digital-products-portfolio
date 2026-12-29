@@ -386,3 +386,31 @@ body.dark-mode .calendar-date.completed {
   }
 }
 
+/* EXPORT REPORT DESIGN */
+
+.export-section {
+  margin-top: 25px;
+}
+
+.export-section p {
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+#exportCSV {
+  background: #159b67;
+  color: white;
+  border: none;
+  padding: 13px 22px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+#exportCSV:hover {
+  background: #0d8054;
+  transform: translateY(-2px);
+}
+
