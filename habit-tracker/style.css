@@ -1,4 +1,14 @@
 
+:root {
+  --navy: #071B32;
+  --mint: #42E6A4;
+  --white: #ffffff;
+  --bg: #f3f8f6;
+  --text: #19352a;
+  --card: #ffffff;
+  --muted: #718078;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -7,51 +17,90 @@
 
 body {
   font-family: Arial, sans-serif;
-  background: #f3f8f5;
-  color: #19352a;
+  background: var(--bg);
+  color: var(--text);
+  transition: 0.3s;
 }
 
-header {
-  background: #071b32;
+.header {
+  background: var(--navy);
   color: white;
   text-align: center;
-  padding: 35px 15px;
+  padding: 30px 20px;
+  position: relative;
 }
 
-header h1 {
+.brand {
+  color: var(--mint);
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 18px;
+  letter-spacing: 2px;
+}
+
+.header h1 {
   font-size: 32px;
   margin-bottom: 10px;
 }
 
-header p {
-  color: #b8d9ca;
+.header p {
+  color: #c5d8d0;
+}
+
+#themeToggle {
+  margin-top: 20px;
+  padding: 10px 18px;
+  border: 1px solid var(--mint);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mint);
+  cursor: pointer;
 }
 
 .container {
-  max-width: 950px;
+  max-width: 1050px;
   margin: 35px auto;
   padding: 20px;
 }
 
-.summary {
+.welcome {
+  margin-bottom: 25px;
+}
+
+.welcome h2 {
+  margin-bottom: 8px;
+  font-size: 25px;
+}
+
+.welcome p {
+  color: var(--muted);
+}
+
+.dashboard {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  margin-bottom: 30px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.card,
+.tracker,
+.analytics {
+  background: var(--card);
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.05);
 }
 
 .card {
-  background: white;
-  padding: 25px;
-  border-radius: 14px;
   text-align: center;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+  border-top: 4px solid var(--mint);
 }
 
 .card h3 {
-  font-size: 15px;
-  margin-bottom: 12px;
-  color: #61746a;
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 15px;
 }
 
 .card p {
@@ -61,42 +110,40 @@ header p {
 }
 
 .tracker {
-  background: white;
-  padding: 28px;
-  border-radius: 14px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+  margin-bottom: 25px;
 }
 
-.tracker h2 {
+.tracker h2,
+.analytics h2 {
   margin-bottom: 22px;
 }
 
 #habitForm {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   margin-bottom: 20px;
 }
 
 #habitInput {
   flex: 1;
   min-width: 0;
-  padding: 13px;
-  border: 1px solid #d6e4dc;
-  border-radius: 8px;
+  padding: 14px;
+  border: 1px solid #dce7e1;
+  border-radius: 9px;
   font-size: 15px;
 }
 
 button {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#habitForm button {
   background: #159b67;
   color: white;
   border: none;
-  padding: 13px 20px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #087b4d;
+  padding: 14px 20px;
+  border-radius: 9px;
 }
 
 #habitList {
@@ -104,13 +151,13 @@ button:hover {
 }
 
 #habitList li {
-  padding: 15px;
-  margin-bottom: 10px;
-  background: #f3f8f5;
-  border-radius: 8px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  background: var(--bg);
+  border-radius: 10px;
 }
 
 #habitList li span {
@@ -118,22 +165,77 @@ button:hover {
 }
 
 #habitList li button {
-  background: #dc5555;
-  padding: 8px 12px;
+  background: #e05252;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 9px 14px;
 }
 
-#habitList li button:hover {
-  background: #b83232;
+.analytics {
+  margin-bottom: 25px;
+}
+
+.weekly-chart {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+}
+
+.monthly-card {
+  background: var(--bg);
+  padding: 22px;
+  border-radius: 12px;
+}
+
+.monthly-card p {
+  font-size: 30px;
+  color: #159b67;
+  font-weight: bold;
+  margin-top: 12px;
 }
 
 footer {
   text-align: center;
-  padding: 25px;
-  color: #61746a;
+  padding: 30px 15px;
+  color: var(--muted);
+  line-height: 1.8;
 }
 
-@media (max-width: 600px) {
-  .summary {
+/* Dark Mode */
+
+body.dark-mode {
+  --bg: #101d2c;
+  --text: #ffffff;
+  --card: #1c2c3e;
+  --muted: #b0c0ce;
+}
+
+body.dark-mode #habitList li,
+body.dark-mode .monthly-card {
+  background: #26394c;
+}
+
+body.dark-mode #habitInput {
+  background: #26394c;
+  color: white;
+  border-color: #405469;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 750px) {
+  .dashboard {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .container {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard {
     grid-template-columns: 1fr;
   }
 
@@ -141,7 +243,7 @@ footer {
     flex-direction: column;
   }
 
-  header h1 {
+  .header h1 {
     font-size: 25px;
   }
 }
