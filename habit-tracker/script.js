@@ -112,8 +112,6 @@ function renderHabits() {
 
     deleteButton.addEventListener("click", () => {
       habits.splice(index, 1);
-      saveHabits();
-      renderDashboard();
     });
 
     li.append(checkbox, span, deleteButton);
@@ -407,6 +405,8 @@ document.getElementById("nextMonth")
 // Initial Calendar Display
 
 renderCalendar();
+  saveHabits();
+      renderDashboard();
 
 
 saveHabits();
