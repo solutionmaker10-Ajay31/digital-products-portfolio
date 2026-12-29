@@ -4,19 +4,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Digital Habit Tracker</title>
+  <title>Premium Habit Tracker</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <header>
+  <header class="header">
+    <div class="brand">Digital Mint</div>
     <h1>My Habit Tracker</h1>
-    <p>Build better habits, one day at a time!</p>
+    <p>Build Better Habits. Build a Better You.</p>
+    <button id="themeToggle">🌙 Dark Mode</button>
   </header>
 
   <main class="container">
 
-    <section class="summary">
+    <section class="welcome">
+      <h2>Welcome Back! 👋</h2>
+      <p id="todayDate"></p>
+    </section>
+
+    <section class="dashboard">
+
       <div class="card">
         <h3>Total Habits</h3>
         <p id="totalHabits">0</p>
@@ -31,10 +39,16 @@
         <h3>Progress</h3>
         <p id="progress">0%</p>
       </div>
+
+      <div class="card">
+        <h3>Current Streak 🔥</h3>
+        <p id="streak">0 Days</p>
+      </div>
+
     </section>
 
     <section class="tracker">
-      <h2>Today's Habits</h2>
+      <h2>Today's Habits 🎯</h2>
 
       <form id="habitForm">
         <input
@@ -43,18 +57,33 @@
           placeholder="Enter a new habit..."
           required
         >
-        <button type="submit">Add Habit</button>
+        <button type="submit">+ Add Habit</button>
       </form>
 
       <ul id="habitList"></ul>
     </section>
 
+    <section class="analytics">
+      <h2>Weekly Progress 📊</h2>
+      <div id="weeklyChart" class="weekly-chart"></div>
+    </section>
+
+    <section class="analytics">
+      <h2>Monthly Overview 📅</h2>
+      <div class="monthly-card">
+        <h3>Monthly Completion</h3>
+        <p id="monthlyProgress">0%</p>
+      </div>
+    </section>
+
   </main>
 
   <footer>
-    <p>Created by Ajay Solanki | Digital Mint Web Studio</p>
+    <p>© 2026 Digital Mint Web Studio</p>
+    <p>Created by Ajay Solanki</p>
   </footer>
 
   <script src="script.js"></script>
+
 </body>
 </html>
