@@ -281,7 +281,133 @@ function renderDashboard() {
   renderWeeklyChart();
   renderMonthlyProgress();
   renderStreak();
+  renderCalendar();
 }
+
+// =================================
+// PREMIUM MONTHLY CALENDAR
+// =================================
+
+let calendarDate = new Date(
+  today.getFullYear(),
+  today.getMonth(),
+  1
+);
+
+function renderCalendar() {
+
+  const grid = document.getElementById("calendarGrid");
+  const monthTitle = document.getElementById("calendarMonth");
+
+  if (!grid || !monthTitle) return;
+
+  // Keep weekday headings
+  grid.innerHTML = `
+    <div class="calendar-day-name">Sun</div>
+    <div class="calendar-day-name">Mon</div>
+    <div class="calendar-day-name">Tue</div>
+    <div class="calendar-day-name">Wed</div>
+    <div class="calendar-day-name">Thu</div>
+    <div class="calendar-day-name">Fri</div>
+    <div class="calendar-day-name">Sat</div>
+  `;
+
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+
+  monthTitle.textContent =
+    calendarDate.toLocaleDateString("en-IN", {
+      month: "long",
+      year: "numeric"
+    });
+
+  const firstDay = new Date(year, month, 1).getDay();
+
+  const totalDays = new Date(
+    year,
+    month + 1,
+    0
+  ).getDate();
+
+  // Empty spaces before first date
+  for (let i = 0; i < firstDay; i++) {
+
+    const empty = document.createElement("div");
+
+    empty.className = "calendar-date empty";
+
+    grid.appendChild(empty);
+  }
+
+  // Generate calendar dates
+  for (let day = 1; day <= totalDays; day++) {
+
+    const currentDate = new Date(year, month, day);
+
+    const key = dateKey(currentDate);
+
+    const completed = habits.filter(habit =>
+      isCompleted(habit, key)
+    ).length;
+
+    const dateBox = document.createElement("div");
+
+    dateBox.className = "calendar-date";
+
+    // Highlight today's date
+    if (key === todayKey) {
+      dateBox.classList.add("today");
+    }
+
+    // Highlight completed days
+    if (completed > 0) {
+      dateBox.classList.add("completed");
+    }
+
+    const dateNumber = document.createElement("strong");
+    dateNumber.textContent = day;
+
+    const dateStatus = document.createElement("small");
+
+    dateStatus.textContent =
+      currentDate > today
+        ? "Upcoming"
+        : `${completed}/${habits.length} Done`;
+
+    dateBox.append(dateNumber, dateStatus);
+
+    grid.appendChild(dateBox);
+  }
+}
+
+// Previous month
+
+document.getElementById("prevMonth")
+  .addEventListener("click", () => {
+
+    calendarDate.setMonth(
+      calendarDate.getMonth() - 1
+    );
+
+    renderCalendar();
+});
+
+// Next month
+
+document.getElementById("nextMonth")
+  .addEventListener("click", () => {
+
+    calendarDate.setMonth(
+      calendarDate.getMonth() + 1
+    );
+
+    renderCalendar();
+});
+
+// Initial Calendar Display
+
+renderCalendar();
+
 
 saveHabits();
 renderDashboard();
