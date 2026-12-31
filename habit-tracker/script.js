@@ -364,29 +364,6 @@ function renderStreak() {
   }
 
 }
-
-  let streak = 0;
-
-  if (habits.length) {
-    const date = new Date();
-
-    while (true) {
-      const key = dateKey(date);
-
-      const hasCompletion = habits.some(
-        habit => isCompleted(habit, key)
-      );
-
-      if (!hasCompletion) break;
-
-      streak++;
-      date.setDate(date.getDate() - 1);
-    }
-  }
-
-  streakElement.textContent = streak + " Days";
-}
-
 // Dark mode
 
 themeToggle.addEventListener("click", () => {
